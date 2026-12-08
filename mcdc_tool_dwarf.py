@@ -2262,10 +2262,13 @@ def match_bool_expr(cu: CompileUnit, elf: ELFFile, dis, expr: BoolExpression,
                     f"conditions at {expr.loc}")
 
     pprint(ret)
-    return ExprTraceInfo(expr, ret)
 
     # Check that we are returning sane data
-    assert len(ret) == len(expr.get_leafs())
+    if len(ret) != len(expr.get_leafs()):
+        raise MatchError(
+            f"Found {len(ret)} tracepoints for {len(expr.get_leafs())} conditions in {expr}")
+
+    return ExprTraceInfo(expr, ret)
 
 
 def load_mcdc_data(expr_file: str) -> dict[str, MCDCExprInfo]:
